@@ -1042,11 +1042,11 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
 
     setText('salaryNet', won(r.net));
     setText('salaryYear', '연 실수령액 ' + won(r.annualNet) + ' · 세전 월급 ' + won(r.gross));
-    setText('netPct', pct1(r.net / r.gross));
-    setText('dedPct', pct1(r.totalDeduction / r.gross));
+    setText('netPct', r.gross ? pct1(r.net / r.gross) : '-');
+    setText('dedPct', r.gross ? pct1(r.totalDeduction / r.gross) : '-');
     var barNet = $('barNet'), barTax = $('barTax');
-    if (barNet) barNet.style.width = (r.net / r.gross * 100).toFixed(2) + '%';
-    if (barTax) barTax.style.width = (r.totalDeduction / r.gross * 100).toFixed(2) + '%';
+    if (barNet) barNet.style.width = (r.gross ? r.net / r.gross * 100 : 0).toFixed(2) + '%';
+    if (barTax) barTax.style.width = (r.gross ? r.totalDeduction / r.gross * 100 : 0).toFixed(2) + '%';
 
     var rows = [
       ['국민연금', r.pension, '기준소득월액 ' + (r.taxable >= RATES.pensionMax ? '상한 659만원 적용' : '4.75%')],
@@ -1058,7 +1058,7 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     ];
     var html = '';
     rows.forEach(function (row) {
-      html += '<tr><th>' + row[0] + '<span class="muted small">' + row[2] + ' · 세전의 ' + pct1(row[1] / r.gross) + '</span></th><td class="minus">−' + won(row[1]) + '</td></tr>';
+      html += '<tr><th>' + row[0] + '<span class="muted small">' + row[2] + ' · 세전의 ' + (r.gross ? pct1(row[1] / r.gross) : '-') + '</span></th><td class="minus">−' + won(row[1]) + '</td></tr>';
     });
     html += '<tr class="total"><th>공제 합계<span class="muted small">4대보험 ' + won(r.insurance) + ' + 세금 ' + won(r.incomeTax + r.localTax) + '</span></th><td class="minus">−' + won(r.totalDeduction) + '</td></tr>';
     html += '<tr class="total"><th>월 실수령액</th><td>' + won(r.net) + '</td></tr>';
