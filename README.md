@@ -10,7 +10,7 @@
 
 ## 사용
 
-`index.html`을 열면 됩니다. GitHub Pages: <https://jsjee1004-cloud.github.io/salary-life-calc/>
+`index.html`을 열면 됩니다. GitHub Pages: <https://jsjee1004-cloud.github.io/Lifestyle-app/>
 
 ## 기준
 
