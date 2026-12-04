@@ -96,7 +96,7 @@ h1{font-size:1.18rem;line-height:1.3;margin:0;letter-spacing:-.02em}
 .brand p{margin:3px 0 0;font-size:.78rem;color:var(--muted)}
 .theme-btn{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:8px 12px;font-size:.82rem;font-weight:600;cursor:pointer;min-height:40px}
 .theme-btn:hover{border-color:var(--brand)}
-.tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;padding:8px 0 10px;margin:0 -2px 6px;background:linear-gradient(var(--bg) 65%,transparent);overflow-x:auto;scrollbar-width:none}
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;padding:8px 0 10px;margin:0 -2px 6px;background:var(--bg);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:1 0 auto;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:13px;padding:10px 12px;font-size:.87rem;font-weight:700;cursor:pointer;white-space:nowrap;min-height:44px}
 .tab[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 10px 20px -14px rgba(37,99,235,.9)}
@@ -385,7 +385,7 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
       <div class="stat"><div class="k">고정비 비율</div><div class="v" id="livingFixed">-</div></div>
       <div class="stat"><div class="k">저축·투자율</div><div class="v" id="livingSaving">-</div></div>
       <div class="stat"><div class="k">변동지출 (식비·교통)</div><div class="v" id="livingVariable">-</div></div>
-      <div class="stat"><div class="k">하루 쓸 수 있는 돈</div><div class="v" id="livingDaily">-</div></div>
+      <div class="stat"><div class="k">하루 여유자금</div><div class="v" id="livingDaily">-</div></div>
     </div>
     <div id="livingAlerts"></div>
   </div>
@@ -490,7 +490,7 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
         <ul>
           <li><b>1일 평균임금</b> = 퇴직 전 3개월 임금총액 ÷ 그 기간의 달력 일수. 상여금과 연차수당은 연간 금액의 3/12을 더했습니다.</li>
           <li><b>퇴직금</b> = 1일 평균임금 × 30일 × (재직일수 ÷ 365). 1년 이상 근무해야 법정 퇴직금이 발생합니다.</li>
-          <li>평균임금이 통상임금보다 적으면 통상임금으로 계산합니다(근로기준법 제2조). 통상임금은 월 급여 ÷ 209시간 × 8시간으로 추정했습니다.</li>
+          <li>평균임금이 통상임금보다 적으면 통상임금으로 계산합니다(근로기준법 제2조). 통상임금은 월 급여를 30일로 나눠 일급으로 환산했습니다.</li>
           <li>퇴직소득세는 근속연수공제 → 환산급여공제 → 기본세율 → 연분연승법 순서로 계산한 <b>참고값</b>입니다. 퇴직금이 IRP로 이전되면 과세가 미뤄질 수 있습니다.</li>
         </ul>
       </div>
@@ -848,7 +848,7 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     var wageTotal = (pay3 || 0) + bonusShare + leaveShare;
     var avgDaily = wageTotal / periodDays;
     var ordinaryMonthly = (pay3 || 0) / 3;
-    var ordinaryDaily = ordinaryMonthly / 209 * 8;
+    var ordinaryDaily = ordinaryMonthly / 30;
     var baseDaily = Math.max(avgDaily, ordinaryDaily);
     var severance = Math.floor(baseDaily * 30 * days / 365);
 
@@ -1049,7 +1049,7 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     if (barTax) barTax.style.width = (r.gross ? r.totalDeduction / r.gross * 100 : 0).toFixed(2) + '%';
 
     var rows = [
-      ['국민연금', r.pension, '기준소득월액 ' + (r.taxable >= RATES.pensionMax ? '상한 659만원 적용' : '4.75%')],
+      ['국민연금', r.pension, '4.75% · 상한 659만원'],
       ['건강보험', r.health, '3.595%'],
       ['장기요양보험', r.ltc, '건강보험료의 13.14%'],
       ['고용보험', r.employment, '0.9%'],
@@ -1081,7 +1081,7 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
       return '<div class="field"><label for="exp-' + item.key + '">' + item.label +
         '</label><div class="input-wrap"><input id="exp-' + item.key + '" data-exp="' + item.key +
         '" type="number" inputmode="numeric" min="0" step="1" placeholder="' + item.ph +
-        '" value="' + (state.living.items[item.key] || 0) + '"><span class="unit">만원</span></div></div>';
+        '" value="' + (state.living.items[item.key] ? state.living.items[item.key] : '') + '"><span class="unit">만원</span></div></div>';
     }).join('');
   }
 
@@ -1154,7 +1154,7 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
         id: 'living-transport', saving: Math.min(40000, Math.round(e.transport * 0.15 / 1000) * 1000),
         title: '교통비 ' + manwon(e.transport / 10000) + ' — 정기권·환승 할인',
         detail: '교통비가 실수령액의 ' + pct1(t.income ? e.transport / t.income : 0) + '입니다. 정기권·환승 할인만 챙겨도 10~15%가 줄어듭니다.',
-        steps: ['대중교통 정기권·K패스 가입 확인', '환승·Transfer 할인 적용 경로로 변경', '3km 이내는 걷기·자전거']
+        steps: ['대중교통 정기권·K패스 가입 확인', '환승 할인되는 경로로 변경', '3km 이내는 걷기·자전거']
       });
     }
 
@@ -1331,7 +1331,7 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     var alerts = [];
     if (bill.tier === 3) alerts.push({ type: 'warn', title: '누진 3구간에 들어갔습니다', text: '3구간은 kWh당 307.3원으로 1구간(120원)의 2.6배입니다. 사용량을 10%만 줄여도 요금이 크게 내려갑니다.' });
     if (bill.superKwh > 0) alerts.push({ type: 'bad', title: '슈퍼유저 요금 구간입니다', text: '1,000kWh 초과분은 kWh당 ' + (e.type === 'low' ? '736.2' : '601.3') + '원이 적용됩니다. 난방·냉방 가전 사용 시간을 줄이는 것이 가장 효과적입니다.' });
-    if (bill.tier === 2) alerts.push({ type: 'info', title: '누진 2구간입니다', text: '구간 경계까지 ' + nf.format(Math.max(0, (bill.isSummer ? 450 : 400) - e.kwh)) + 'kWh 남았습니다. 조금만 줄이면 1구간 요금이 적용됩니다.' });
+    if (bill.tier === 2) alerts.push({ type: 'info', title: '누진 2구간입니다', text: '다음 구간까지 ' + nf.format(Math.max(0, (bill.t2 - e.kwh))) + 'kWh 남았습니다. 넘기면 kWh당 307.3원이 적용됩니다.' });
     var aEl = $('elecAlerts');
     if (aEl) aEl.innerHTML = buildAlerts(alerts);
 
@@ -1422,10 +1422,12 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
         steps: ['전기히터·전기장판은 사용 시간을 절반으로', '에어컨 26℃ + 선풍기 병행', '안 쓰는 가전 멀티탭으로 차단']
       });
     } else if (bill.tier === 2) {
+      var toTier1 = Math.max(0, Math.round(state.energy.kwh - bill.t1));
+      var saveEstimate = Math.round(Math.min(toTier1, Math.max(0, state.energy.kwh - bill.t1)) * (214.6 - 120) / 1000) * 1000;
       items.push({
-        id: 'energy-tier2', saving: Math.round(bill.total * 0.07 / 1000) * 1000,
-        title: '누진 2구간 — 경계까지 ' + nf.format(Math.max(0, bill.t2 - state.energy.kwh)) + 'kWh',
-        detail: '1구간으로 내려가면 kWh당 요금이 214.6원에서 120원으로 떨어집니다. 사용량을 조금만 줄여도 체감이 큽니다.',
+        id: 'energy-tier2', saving: Math.max(saveEstimate, 1000),
+        title: '누진 2구간 — 1구간까지 ' + nf.format(toTier1) + 'kWh',
+        detail: '지금은 kWh당 214.6원, 1구간은 120원입니다. ' + nf.format(toTier1) + 'kWh를 줄여 1구간으로 내려가면 전력량요금만 ' + won(Math.max(saveEstimate, 0)) + ' 정도 줄어듭니다.',
         steps: ['대기전력 많은 가전 끄기', '조명 LED 교체', '세탁·건조는 한 번에 모아서']
       });
     }
@@ -1624,7 +1626,7 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
       renderLivingInputs();
       LIVING_ITEMS.forEach(function (i) {
         var el = $('exp-' + i.key);
-        if (el) el.value = 0;
+        if (el) el.value = '';
       });
       updateAll(); save();
     });
@@ -1730,7 +1732,7 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     renderLivingInputs();
     LIVING_ITEMS.forEach(function (i) {
       var el = $('exp-' + i.key);
-      if (el) el.value = state.living.items[i.key] || 0;
+      if (el) el.value = state.living.items[i.key] ? state.living.items[i.key] : '';
     });
     renderChips();
     buildApplianceList();
