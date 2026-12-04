@@ -166,6 +166,8 @@ details.more li{margin:3px 0}
 .alert.info{background:var(--info-soft);border-color:rgba(3,105,161,.22);color:var(--info)}
 .alert span{display:block;color:var(--text);opacity:.86;font-weight:500}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 2px}
+.stats.four{grid-template-columns:repeat(4,1fr)}
+@media (max-width:640px){.stats.four{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.stats{grid-template-columns:1fr 1fr}}
 .stat{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:11px 12px}
 .stat .k{font-size:.75rem;color:var(--muted);font-weight:600}
@@ -724,7 +726,7 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
 
   <div class="card">
     <h3>제도별 비교</h3>
-    <div class="stats">
+    <div class="stats four">
       <div class="stat"><div class="k">DB형 예상 퇴직금</div><div class="v" id="penDb">-</div></div>
       <div class="stat"><div class="k">DC형 예상 적립금</div><div class="v" id="penDc">-</div></div>
       <div class="stat"><div class="k">차액 (DC − DB)</div><div class="v" id="penDiff">-</div></div>
@@ -806,13 +808,13 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
       <label for="penLump">예상 퇴직금·적립금 (세전)</label>
       <div class="input-wrap"><input id="penLump" class="money-won" type="text" inputmode="numeric" placeholder="예: 30,000,000"><span class="unit">원</span></div>
       <div class="actions" style="margin-top:8px">
-        <button type="button" class="btn" id="penLumpFill">3번 퇴직금 탭 결과 불러오기</button>
+        <button type="button" class="btn" id="penLumpFill">4번 퇴직금 탭 결과 불러오기</button>
       </div>
     </div>
     <div class="field">
       <label for="penLumpYears">근속연수</label>
       <div class="input-wrap"><input id="penLumpYears" type="number" inputmode="numeric" min="0" step="1" value="3"><span class="unit">년</span></div>
-      <p class="hint">퇴직소득세는 근속연수공제·환산급여공제로 계산합니다. 3번 탭 결과를 불러오면 근속연수도 함께 채워집니다.</p>
+      <p class="hint">퇴직소득세는 근속연수공제·환산급여공제로 계산합니다. 4번 탭 결과를 불러오면 근속연수도 함께 채워집니다.</p>
     </div>
   </div>
 
@@ -1856,7 +1858,7 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     setText('penSave40', won(tc.save40));
 
     var tAlerts = [];
-    if (!tc.amount) tAlerts.push({ type: 'info', title: '퇴직금을 입력해 주세요', text: '3번 퇴직금 탭 결과를 불러오면 근속연수까지 자동으로 채워집니다.' });
+    if (!tc.amount) tAlerts.push({ type: 'info', title: '퇴직금을 입력해 주세요', text: '4번 퇴직금 탭 결과를 불러오면 근속연수까지 자동으로 채워집니다.' });
     else if (tc.years < 1) tAlerts.push({ type: 'warn', title: '근속연수 1년 미만', text: '퇴직소득세가 발생하지 않아 일시금·연금 수령의 세금 차이도 없습니다.' });
     else {
       tAlerts.push({ type: 'ok', title: '연금으로 받으면 최대 ' + won(tc.save40) + ' 절세', text: '55세 이후 5년 이상 나눠 받을 때 적용됩니다. 1~10년차에는 30%, 11년차 이후에는 40%를 감면합니다.' });
