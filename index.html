@@ -215,6 +215,19 @@ details.more li{margin:3px 0}
 .diag-body ul{margin:0;padding-left:16px;font-size:.79rem;color:var(--text)}
 .diag-body li{margin:2px 0;opacity:.9}
 .diag-empty{font-size:.85rem;color:var(--muted);padding:10px 2px}
+/* ---- 쿠팡 파트너스 절약 추천 ---- */
+.aff-grid{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.aff-grid>*{min-width:0}
+.aff-card{display:flex;flex-direction:column;gap:8px;min-width:0;border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--card2)}
+.aff-tag{align-self:flex-start;font-size:.7rem;font-weight:800;letter-spacing:-.01em;color:var(--brand-ink);background:var(--brand-soft);border-radius:999px;padding:3px 9px;word-break:keep-all}
+.aff-card h4{margin:0;font-size:.92rem;line-height:1.35;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+.aff-card p{margin:0;font-size:.79rem;line-height:1.5;color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
+.aff-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:2px}
+.aff-price{font-size:.82rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ok);white-space:nowrap}
+.aff-price .off{font-weight:600;font-size:.74rem;color:var(--muted)}
+.aff-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 13px;font-size:.82rem;min-height:40px;border-radius:11px;background:var(--brand);border-color:var(--brand);color:#fff;text-decoration:none;white-space:nowrap}
+.aff-btn:hover{filter:brightness(1.07);border-color:var(--brand)}
+.aff-note{margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line);font-size:.72rem;line-height:1.55;color:var(--muted);word-break:keep-all}
 table.rates{width:100%;border-collapse:collapse;font-size:.82rem}
 table.rates th,table.rates td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line2)}
 table.rates td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
@@ -426,6 +439,25 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     <div id="livingDiag"></div>
   </div>
 
+  <div class="card" id="livingAffiliate">
+    <div class="card-head" style="margin-bottom:0">
+      <h3 style="margin:0">💡 절약 실천 추천템</h3>
+      <span class="muted small">식비·커피 절약</span>
+    </div>
+    <ul class="aff-grid">
+      <li class="aff-card">
+        <span class="aff-tag">식비·커피</span>
+        <h4>코멧 진공 스테인리스 텀블러 900ml (손잡이·빨대 포함)</h4>
+        <p>카페 커피를 하루 한 잔만 텀블러로 바꿔도 월 3~5만원이 남습니다. 900ml 대용량이라 물·아이스커피를 하루 종일 담아 다니기 좋습니다.</p>
+        <div class="aff-meta">
+          <span class="aff-price">9,690원 <span class="off">37% 할인</span></span>
+          <a class="btn aff-btn" href="https://link.coupang.com/a/jcFpko9DVY" target="_blank" rel="noopener noreferrer sponsored nofollow">쿠팡에서 보기</a>
+        </div>
+      </li>
+    </ul>
+    <p class="aff-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  </div>
+
   <div class="actions">
     <button type="button" class="btn primary" id="livingCopy">결과 텍스트 복사</button>
     <button type="button" class="btn ghost" id="livingReset">지출 입력 초기화</button>
@@ -573,6 +605,43 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
       </div>
     </div>
     <div id="energyDiag"></div>
+  </div>
+
+  <div class="card" id="energyAffiliate">
+    <div class="card-head" style="margin-bottom:0">
+      <h3 style="margin:0">💡 절약 실천 추천템</h3>
+      <span class="muted small">전기·난방 절약</span>
+    </div>
+    <ul class="aff-grid">
+      <li class="aff-card">
+        <span class="aff-tag">대기전력 차단</span>
+        <h4>써지오 개별 멀티탭 3구 + 안전커버 1.5m</h4>
+        <p>TV·셋톱박스·충전기 대기전력은 가구 평균 월 3~5kWh. 개별 스위치로 안 쓰는 콘센트만 꺼도 월 4,000원 안팎이 남습니다. 리뷰 9.4만개.</p>
+        <div class="aff-meta">
+          <span class="aff-price">8,700원 <span class="off">로켓배송</span></span>
+          <a class="btn aff-btn" href="https://link.coupang.com/a/jcFh9Ys25Q" target="_blank" rel="noopener noreferrer sponsored nofollow">쿠팡에서 보기</a>
+        </div>
+      </li>
+      <li class="aff-card">
+        <span class="aff-tag">전기난방 교체</span>
+        <h4>일월 숲속애 온수매트 싱글 100×200cm</h4>
+        <p>전기장판보다 소비전력이 낮아, 취침 난방을 온수매트로 바꾸면 하루 6시간 기준 월 5,000원 안팎이 줄어듭니다. 보일러 대신 국소 난방으로.</p>
+        <div class="aff-meta">
+          <span class="aff-price">118,000원 <span class="off">40% 할인</span></span>
+          <a class="btn aff-btn" href="https://link.coupang.com/a/jcFlM0muAe" target="_blank" rel="noopener noreferrer sponsored nofollow">쿠팡에서 보기</a>
+        </div>
+      </li>
+      <li class="aff-card">
+        <span class="aff-tag">난방비 단열</span>
+        <h4>코멧 국내생산 사계절 우레탄 문풍지 3M, 5개</h4>
+        <p>창문·문 틈새로 새는 외풍을 막으면 실내온도를 1℃ 낮춰도 덜 추워 난방비 7% 절감에 도움이 됩니다. 붙이면 바로 효과가 나는 저가 아이템.</p>
+        <div class="aff-meta">
+          <span class="aff-price">6,010원 <span class="off">로켓배송</span></span>
+          <a class="btn aff-btn" href="https://link.coupang.com/a/jcFok8FQ9k" target="_blank" rel="noopener noreferrer sponsored nofollow">쿠팡에서 보기</a>
+        </div>
+      </li>
+    </ul>
+    <p class="aff-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
   </div>
 
   <div class="card">

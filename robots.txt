@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+
+# 네이버·구글 검색 로봇 모두 전체 페이지 수집 허용
+User-agent: Yeti
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+Sitemap: https://jsjee1004-cloud.github.io/Lifestyle-app/sitemap.xml
