@@ -1477,6 +1477,10 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
         base[k] = saved[k];
       }
     });
+    /* 기본값에 없는 키(체크한 절약 항목 등)도 그대로 살려 둔다 */
+    Object.keys(saved).forEach(function (k) {
+      if (base[k] === undefined) base[k] = saved[k];
+    });
     return base;
   }
   function load() {
