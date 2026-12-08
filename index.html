@@ -445,12 +445,15 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
         <p class="hint">한도 연 200만원 · 청년 5년, 그 외 3년</p>
       </div>
       <div class="field">
-        <label for="rentInput">월세 (월)</label>
+        <label for="rentInput">월세 (월 · 연말정산용)</label>
         <div class="input-wrap">
           <input id="rentInput" type="number" inputmode="numeric" min="0" step="1" value="0" placeholder="예: 50">
           <span class="unit">만원</span>
         </div>
         <p class="hint">무주택 세대주 · 연 1,000만원까지 15~17%</p>
+        <div class="actions" style="margin-top:8px">
+          <button type="button" class="btn" id="rentFill">생활비 탭 주거비 불러오기</button>
+        </div>
       </div>
     </div>
     <p class="tax-hint">비과세 수당과 연금저축·IRP 항목은 위 입력값과 5번 퇴직연금 탭 납입액으로 자동 계산됩니다. 체크를 풀면 합계에서 빠집니다.</p>
@@ -2434,6 +2437,11 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     });
     $('rentInput').addEventListener('input', function () {
       state.tax.rent = Math.max(0, toNum(this.value));
+      updateAll(); save();
+    });
+    $('rentFill').addEventListener('click', function () {
+      state.tax.rent = Math.max(0, Number(state.living.items.rent) || 0);
+      $('rentInput').value = state.tax.rent || '';
       updateAll(); save();
     });
     $('sevIrpGo').addEventListener('click', function () {
