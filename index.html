@@ -315,13 +315,13 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     <span class="muted small">체크·입력하면 바로 반영</span>
   </div>
   <div class="sum-hero" aria-live="polite">
-    <div><div class="k">한 달 절약</div><div class="v" id="sumMonth">0원</div></div>
-    <div><div class="k">1년 절약 + 절세</div><div class="v" id="sumYear">0원</div></div>
+    <div><div class="k">한 달 평균</div><div class="v" id="sumMonth">0원</div></div>
+    <div><div class="k">1년 합계</div><div class="v" id="sumYear">0원</div></div>
   </div>
   <ul class="sum-lines">
     <li><span class="nm">💰 생활비 절약</span><span class="am" id="sumLiving">0원</span></li>
     <li><span class="nm">⚡ 전기·가스 절약</span><span class="am" id="sumEnergy">0원</span></li>
-    <li><span class="nm">🧾 실수령액·연말정산 절세</span><span class="am" id="sumTax">0원</span></li>
+    <li><span class="nm">🧾 실수령액·연말정산 절세</span><span class="am" id="sumTaxCredit">0원</span></li>
     <li><span class="nm">🏦 퇴직·연금 절세<span class="tag">수령 시 1회</span></span><span class="am" id="sumRetire">0원</span></li>
   </ul>
   <p class="hint sum-note" id="sumNote">아래 탭에서 절약 항목을 체크하거나 급여·월세를 입력하면 바로 반영됩니다.</p>
@@ -1926,25 +1926,25 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     var tc = pensionTaxCompare(state.pension.lump, state.pension.lumpYears);
     var retire30 = Math.max(0, Math.round(tc.save30 || 0));
     var retire40 = Math.max(0, Math.round(tc.save40 || 0));
-    var month = livingM + energyM;
-    var year = month * 12 + taxY;
+    var monthRecurring = livingM + energyM;
+    var year = monthRecurring * 12 + taxY;
+    var monthAvg = Math.round(year / 12);
 
-    setText('sumMonth', won(month));
+    setText('sumMonth', won(monthAvg));
     setText('sumYear', won(year));
     setText('sumLiving', '월 ' + won(livingM));
     setText('sumEnergy', '월 ' + won(energyM));
-    setText('sumTax', taxY ? '연 ' + won(taxY) : '0원');
+    setText('sumTaxCredit', taxY ? '연 ' + won(taxY) : '0원');
     setText('sumRetire', retire40 ? '최대 ' + won(retire40) : '0원');
 
     var note;
-    if (!month && !taxY && !retire40) {
+    if (!monthRecurring && !taxY && !retire40) {
       note = '아래 탭에서 절약 항목을 체크하거나 급여·월세를 입력하면 바로 반영됩니다.';
     } else {
       var parts = [];
-      if (month) parts.push('한 달 금액은 생활비·전기·가스 체크 기준');
-      if (taxY) parts.push('1년에는 실수령액·연말정산 절세 ' + won(taxY) + '까지 합산');
-      if (retire40) parts.push('퇴직·연금 절세 ' + won(retire30) + '~' + won(retire40) + '는 연금으로 받을 때 한 번만 적용');
-      note = parts.join(' · ') + '.';
+      if (taxY) parts.push('1년 합계에 실수령액·연말정산 절세 ' + won(taxY) + '를 더했습니다');
+      if (retire40) parts.push('퇴직·연금 절세(' + won(retire30) + '~' + won(retire40) + ')는 연금으로 받을 때 한 번만 적용');
+      note = (parts.length ? parts.join(' · ') + '. ' : '') + '한 달 값은 1년 합계를 12로 나눈 평균입니다.';
       if (salaryResult && salaryResult.annualNet > 0 && year > 0) {
         note += ' 연 실수령액의 ' + pct1(year / salaryResult.annualNet) + '입니다.';
       }
