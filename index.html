@@ -231,6 +231,20 @@ details.more li{margin:3px 0}
 .sum-lines .am{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ok)}
 .sum-lines .tag{display:inline-block;font-size:.66rem;font-weight:800;color:var(--brand-ink);background:var(--brand-soft);border-radius:999px;padding:2px 7px;margin-left:4px;white-space:nowrap;vertical-align:middle}
 .sum-note{font-size:.78rem;color:var(--muted);margin:9px 0 0;padding-top:2px;word-break:keep-all}
+/* ---- 결과 공유·복사 바 ---- */
+.share-bar{padding:12px 14px;margin:10px 0 4px}
+.share-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.share-head strong{font-size:.92rem;letter-spacing:-.01em;word-break:keep-all}
+.share-head span{font-size:.73rem;color:var(--muted);font-weight:600;word-break:keep-all}
+.share-btns{display:flex;gap:8px;margin-top:9px}
+.share-btns .btn{flex:1 1 0;min-width:0;padding:11px 8px;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.share-notice{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;padding:8px 11px;border-radius:11px;background:var(--brand-soft);color:var(--brand-ink);font-size:.78rem;font-weight:700;word-break:keep-all}
+.share-notice button{border:1px solid var(--brand);background:var(--card);color:var(--brand-ink);border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:800;cursor:pointer;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,14px);opacity:0;pointer-events:none;background:#0f172a;color:#fff;font-size:.85rem;font-weight:700;line-height:1.4;padding:12px 18px;border-radius:999px;box-shadow:0 16px 34px -14px rgba(0,0,0,.55);z-index:90;max-width:calc(100vw - 32px);text-align:center;word-break:keep-all;transition:opacity .18s ease,transform .18s ease}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){.toast{background:#e9effb;color:#0f172a}}
+html[data-theme="dark"] .toast{background:#e9effb;color:#0f172a}
+html[data-theme="light"] .toast{background:#0f172a;color:#fff}
 /* ---- 절세 체크리스트 ---- */
 .tax-sub{display:flex;align-items:center;gap:6px;font-size:.74rem;font-weight:800;color:var(--brand-ink);background:var(--brand-soft);border-radius:999px;padding:3px 9px;white-space:nowrap}
 .tax-hint{font-size:.78rem;color:var(--muted);margin:8px 2px 0;word-break:keep-all}
@@ -325,6 +339,21 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     <li><span class="nm">🏦 퇴직·연금 절세<span class="tag">수령 시 1회</span></span><span class="am" id="sumRetire">0원</span></li>
   </ul>
   <p class="hint sum-note" id="sumNote">아래 탭에서 절약 항목을 체크하거나 급여·월세를 입력하면 바로 반영됩니다.</p>
+</section>
+
+<section class="card share-bar" id="shareBar" aria-label="계산 결과 공유·복사">
+  <div class="share-head">
+    <strong>📤 결과 공유 / 복사</strong>
+    <span>지금 입력값과 결과를 링크 한 줄로</span>
+  </div>
+  <div class="share-btns">
+    <button type="button" class="btn primary" id="shareBtn">📤 결과 공유</button>
+    <button type="button" class="btn" id="shareCopyBtn">📋 요약+링크 복사</button>
+  </div>
+  <div class="share-notice hidden" id="shareNotice">
+    <span>📥 공유받은 입력값으로 열었어요</span>
+    <button type="button" id="shareRestore">내 계산으로 되돌리기</button>
+  </div>
 </section>
 
 <nav class="tabs" role="tablist" aria-label="계산기 종류">
@@ -1506,6 +1535,8 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     }
   }
   function save() {
+    /* 공유 링크로 열린 화면은 사용자가 값을 바꾸기 전까지 내 저장값을 덮어쓰지 않는다 */
+    if (sharedActive) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* noop */ }
   }
 
@@ -2592,6 +2623,25 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
       });
       updateAll(); save();
     });
+
+    /* 결과 공유·복사 */
+    var shareBtn = $('shareBtn');
+    if (shareBtn) shareBtn.addEventListener('click', shareSummary);
+    var shareCopyBtn = $('shareCopyBtn');
+    if (shareCopyBtn) shareCopyBtn.addEventListener('click', copyShareSummary);
+    var shareRestore = $('shareRestore');
+    if (shareRestore) shareRestore.addEventListener('click', restoreOwnState);
+
+    /* 공유 링크로 열렸을 때: 값을 직접 바꾸면 그때부터 내 저장값으로 반영 */
+    Array.prototype.forEach.call(['input', 'change'], function (evName) {
+      document.addEventListener(evName, adoptShared, true);
+    });
+    document.addEventListener('click', function (ev) {
+      if (!sharedActive) return;
+      if (!ev.target || !ev.target.closest) return;
+      if (ev.target.closest('nav.tabs,#themeBtn,.share-bar,.foot')) return;
+      adoptShared();
+    }, true);
   }
 
   function livingSummaryText() {
@@ -2640,6 +2690,196 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     ta.select();
     try { document.execCommand('copy'); done(); } catch (e) { alert('복사에 실패했습니다. 화면의 금액을 직접 선택해 주세요.'); }
     document.body.removeChild(ta);
+  }
+
+  /* ---------------- 결과 공유·복사 ---------------- */
+  var SHARE_PARAM = 's';
+  var sharedActive = false;   /* 공유 링크로 열린 상태 (아직 내 저장값에 반영 전) */
+  var sharedPrevRaw = null;   /* 공유 링크를 열기 전 localStorage 원본 */
+
+  function encodeShareState() {
+    var copy = JSON.parse(JSON.stringify(state));
+    delete copy.theme;        /* 테마는 받는 사람 설정을 그대로 둔다 */
+    try {
+      return btoa(unescape(encodeURIComponent(JSON.stringify(copy))))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) { return ''; }
+  }
+
+  function decodeShareState(str) {
+    try {
+      var b = String(str).replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      return JSON.parse(decodeURIComponent(escape(atob(b))));
+    } catch (e) { return null; }
+  }
+
+  function shareUrl() {
+    var p = encodeShareState();
+    return location.origin + location.pathname +
+      (p ? '?' + SHARE_PARAM + '=' + p : '') + '#' + (state.tab || 'salary');
+  }
+
+  function loadSharedState() {
+    var raw = '';
+    try { raw = new URLSearchParams(location.search).get(SHARE_PARAM) || ''; } catch (e) { raw = ''; }
+    if (!raw) return false;
+    var obj = decodeShareState(raw);
+    if (!obj || typeof obj !== 'object') return false;
+    try { sharedPrevRaw = localStorage.getItem(STORAGE_KEY); } catch (e) { sharedPrevRaw = null; }
+    deepMerge(state, obj);
+    sharedActive = true;
+    /* 공유 URL은 같은 내용의 중복 페이지로 색인되지 않게 한다 */
+    var robots = document.querySelector('meta[name="robots"]');
+    if (robots) robots.setAttribute('content', 'noindex,follow');
+    return true;
+  }
+
+  function adoptShared() {
+    if (!sharedActive) return;
+    sharedActive = false;
+    hideShareNotice();
+  }
+
+  function showShareNotice() {
+    var el = $('shareNotice');
+    if (el) el.classList.remove('hidden');
+  }
+  function hideShareNotice() {
+    var el = $('shareNotice');
+    if (el) el.classList.add('hidden');
+  }
+
+  function buildShareText() {
+    var tab = state.tab || 'salary';
+    var head = '';
+    var lines = [];
+    var lm = sumChecked(lastLivingItems);
+    var em = sumChecked(lastEnergyItems);
+    var tx = sumChecked(salaryTaxItems());
+
+    if (tab === 'living') {
+      var t = livingTotals();
+      head = '[2026 생활비·고정비 진단]';
+      lines.push('월 실수령 ' + won(t.income) + ' · 총지출 ' + won(t.total) + ' (' + pct1(t.spendRatio) + ')');
+      lines.push('여유자금 ' + won(t.surplus) + ' · 고정비 ' + pct1(t.fixedRatio) + ' · 저축 ' + pct1(t.savingRate));
+      if (lm > 0) lines.push('절약 체크항목 월 ' + won(lm) + ' (연 ' + won(lm * 12) + ')');
+    } else if (tab === 'energy') {
+      var e = state.energy;
+      var bill = elecBill(e.kwh, e.type, e.month);
+      var m3 = e.gasMode === 'meter'
+        ? Math.max(0, (Number(e.gasCurr) || 0) - (Number(e.gasPrev) || 0))
+        : Math.max(0, Number(e.gasUsage) || 0);
+      var gas = calcGas(m3, e.price, e.basic, e.factor, e.heat, e.gasMonth);
+      var typeName = (ELEC[e.type] || ELEC.low).name;
+      head = '[2026 전기·가스요금 계산]';
+      lines.push('전기 ' + nf.format(Math.round(e.kwh)) + 'kWh → ' + won(bill.total) + ' (' + typeName + '·' + e.month + '월 ' + bill.tier + '구간' + (bill.superKwh > 0 ? '·슈퍼유저' : '') + ')');
+      if (m3 > 0) lines.push('도시가스 ' + nf.format(Math.round(m3 * 10) / 10) + 'm³ → ' + won(gas.total));
+      if (em > 0) lines.push('절약 실천하면 월 ' + won(em) + ' 절약');
+    } else if (tab === 'severance') {
+      var v = state.severance;
+      var r = calcSeverance(v.hire, v.quit, v.pay3, v.bonus, v.leave);
+      head = '[2026 퇴직금 계산]';
+      if (!r || r.invalid || !r.severance) {
+        lines.push('입사일·퇴사일과 최근 3개월 급여를 입력하면 예상 퇴직금이 나와요');
+      } else {
+        lines.push('근속 ' + Math.floor(r.days / 365) + '년 ' + (r.days % 365) + '일 (' + v.hire + ' → ' + v.quit + ')');
+        lines.push('퇴직금 ' + won(r.severance) + ' · 세후 ' + won(r.net));
+        lines.push(r.years >= 1 ? '퇴직소득세 ' + won(r.tax + r.local) : '근속 1년 미만이라 퇴직소득세 없음');
+      }
+    } else if (tab === 'pension') {
+      var p = state.pension;
+      var proj = pensionProjection(p);
+      var credit = pensionCredit(p.gross, p.pensionSavings, p.irp);
+      head = '[2026 퇴직연금 DB형·DC형 비교]';
+      lines.push('연봉 ' + nf.format(p.salary) + '만원 · 총 ' + (Math.round(proj.totalYears * 10) / 10) + '년 근무');
+      if (proj.monthly > 0 && proj.totalYears > 0) {
+        lines.push('DB형 ' + moneyShort(proj.db) + ' / DC형 ' + moneyShort(proj.dc) + ' → ' + (proj.diff >= 0 ? 'DC형' : 'DB형') + '이 ' + moneyShort(Math.abs(proj.diff)) + ' 유리');
+      }
+      if (credit.total) lines.push('IRP·연금저축 세액공제 환급 ' + won(credit.refund));
+    } else {
+      var s = state.salary;
+      var rs = salaryResult || calcSalary(Math.round(s.mode === 'annual' ? s.annual * 10000 / 12 : s.monthly * 10000), s.nonTax * 10000, s.dependents);
+      head = '[2026 월급 실수령액]';
+      lines.push((s.mode === 'annual' ? '연봉 ' + nf.format(s.annual) + '만원' : '월급 ' + nf.format(s.monthly) + '만원') +
+        (Number(s.dependents) > 1 ? ' · 부양가족 ' + s.dependents + '명' : '') + ' → 월 실수령 ' + won(rs.net));
+      lines.push('공제 ' + won(rs.totalDeduction) + ' (' + pct1(rs.gross ? rs.totalDeduction / rs.gross : 0) + ') · 연 실수령 ' + won(rs.annualNet));
+      if (tx > 0) lines.push('절세 체크항목 연 ' + won(tx) + ' 절감 가능');
+    }
+
+    return [head].concat(lines.slice(0, 4)).join('\n') + '\n👉 내 조건으로 다시 계산: ' + shareUrl();
+  }
+
+  var shareToastTimer = null;
+  function showToast(msg) {
+    var el = $('shareToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'shareToast';
+      el.className = 'toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    void el.offsetWidth;
+    el.classList.add('on');
+    clearTimeout(shareToastTimer);
+    shareToastTimer = setTimeout(function () { el.classList.remove('on'); }, 2400);
+  }
+
+  function copyShareSummary() {
+    var text = buildShareText();
+    var done = function () { showToast('공유 링크와 요약이 복사됐어요'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function shareSummary() {
+    var text = buildShareText();
+    if (navigator.share) {
+      try {
+        navigator.share({ title: '2026 생활 계산기 결과', text: text, url: shareUrl() })
+          .then(function () { showToast('공유 창을 열었어요'); })
+          .catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            copyShareSummary();
+          });
+        return;
+      } catch (e) { /* 공유를 쓸 수 없으면 복사로 대체 */ }
+    }
+    copyShareSummary();
+  }
+
+  function restoreOwnState() {
+    var curTab = state.tab;
+    sharedActive = false;
+    state = defaultState();
+    try {
+      if (sharedPrevRaw) deepMerge(state, JSON.parse(sharedPrevRaw));
+    } catch (e) { /* noop */ }
+    state.tab = curTab || state.tab;
+    if (!state.severance.pay3) {
+      state.severance.pay3 = Math.round((state.salary.mode === 'annual' ? state.salary.annual * 10000 / 12 : state.salary.monthly * 10000) * 3);
+    }
+    if (state.pension.balanceAuto) {
+      state.pension.balance = Math.round(state.pension.salary * 10000 / 12 * state.pension.years / 10000);
+    }
+    initSelects();
+    syncInputs();
+    syncLivingInputs();
+    renderChips();
+    applyTheme();
+    updateAll();
+    hideShareNotice();
+    try { history.replaceState(null, '', location.pathname + (state.tab ? '#' + state.tab : '')); } catch (e) { /* noop */ }
+    save();
+    showToast('내 저장값으로 되돌렸어요');
+    var robots = document.querySelector('meta[name="robots"]');
+    if (robots) robots.setAttribute('content', 'index,follow');
   }
 
   /* ---------------- 초기화 ---------------- */
@@ -2702,15 +2942,20 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     $('penLumpYears').value = p.lumpYears;
   }
 
-  function init() {
-    load();
-    initSelects();
-    syncInputs();
-    renderLivingInputs();
+  function syncLivingInputs() {
     LIVING_ITEMS.forEach(function (i) {
       var el = $('exp-' + i.key);
       if (el) el.value = state.living.items[i.key] ? state.living.items[i.key] : '';
     });
+  }
+
+  function init() {
+    load();
+    var shared = loadSharedState();
+    initSelects();
+    syncInputs();
+    renderLivingInputs();
+    syncLivingInputs();
     renderChips();
     buildApplianceList();
     applyTheme();
@@ -2718,6 +2963,7 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     showTab(['salary', 'living', 'energy', 'severance', 'pension'].indexOf(hash) >= 0 ? hash : (state.tab || 'salary'), false);
     bindEvents();
     updateAll();
+    if (shared) showShareNotice();
 
     window.addEventListener('hashchange', function () {
       var h = (location.hash || '').replace('#', '');
