@@ -223,7 +223,7 @@ details.more li{margin:3px 0}
 .sum-hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 11px}
 .sum-hero>div{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .sum-hero .k{font-size:.73rem;color:var(--muted);font-weight:700;letter-spacing:-.01em}
-.sum-hero .v{font-size:clamp(1.05rem,5vw,1.45rem);font-weight:800;color:var(--ok);font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.22;margin-top:2px;word-break:keep-all}
+.sum-hero .v{font-size:clamp(1rem,4.6vw,1.4rem);font-weight:800;color:var(--ok);font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.22;margin-top:2px;word-break:keep-all}
 .sum-lines{list-style:none;margin:0;padding:0}
 .sum-lines li{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.82rem}
 .sum-lines li:last-child{border-bottom:0;padding-bottom:2px}
@@ -1942,12 +1942,13 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
       note = '아래 탭에서 절약 항목을 체크하거나 급여·월세를 입력하면 바로 반영됩니다.';
     } else {
       var parts = [];
-      if (taxY) parts.push('1년 합계에 실수령액·연말정산 절세 ' + won(taxY) + '를 더했습니다');
-      if (retire40) parts.push('퇴직·연금 절세(' + won(retire30) + '~' + won(retire40) + ')는 연금으로 받을 때 한 번만 적용');
-      note = (parts.length ? parts.join(' · ') + '. ' : '') + '한 달 값은 1년 합계를 12로 나눈 평균입니다.';
+      if (taxY) parts.push('1년 합계에는 실수령액·연말정산 절세 ' + won(taxY) + '을 더했습니다.');
+      if (retire40) parts.push('퇴직·연금 절세(' + won(retire30) + '~' + won(retire40) + ')는 연금으로 받을 때 한 번만 적용됩니다.');
+      parts.push('한 달 값은 1년 합계를 12로 나눈 평균입니다.');
       if (salaryResult && salaryResult.annualNet > 0 && year > 0) {
-        note += ' 연 실수령액의 ' + pct1(year / salaryResult.annualNet) + '입니다.';
+        parts.push('연 실수령액의 ' + pct1(year / salaryResult.annualNet) + '입니다.');
       }
+      note = parts.join(' ');
     }
     setText('sumNote', note);
   }
