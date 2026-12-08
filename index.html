@@ -215,6 +215,31 @@ details.more li{margin:3px 0}
 .diag-body ul{margin:0;padding-left:16px;font-size:.79rem;color:var(--text)}
 .diag-body li{margin:2px 0;opacity:.9}
 .diag-empty{font-size:.85rem;color:var(--muted);padding:10px 2px}
+/* ---- 상단 총 절약·절세 요약 ---- */
+.summary{border:1px solid rgba(4,120,87,.28);background:linear-gradient(135deg,var(--ok-soft) 0%,var(--card) 72%);position:relative;overflow:hidden}
+.summary::after{content:"";position:absolute;right:-46px;top:-52px;width:150px;height:150px;border-radius:50%;background:rgba(4,120,87,.07);pointer-events:none}
+.sum-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:11px}
+.sum-head h2{font-size:1.03rem;letter-spacing:-.02em}
+.sum-hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 11px}
+.sum-hero>div{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.sum-hero .k{font-size:.73rem;color:var(--muted);font-weight:700;letter-spacing:-.01em}
+.sum-hero .v{font-size:clamp(1.05rem,5vw,1.45rem);font-weight:800;color:var(--ok);font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.22;margin-top:2px;word-break:keep-all}
+.sum-lines{list-style:none;margin:0;padding:0}
+.sum-lines li{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.82rem}
+.sum-lines li:last-child{border-bottom:0;padding-bottom:2px}
+.sum-lines .nm{flex:1 1 auto;min-width:0;color:var(--muted);font-weight:600;word-break:keep-all}
+.sum-lines .am{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ok)}
+.sum-lines .tag{display:inline-block;font-size:.66rem;font-weight:800;color:var(--brand-ink);background:var(--brand-soft);border-radius:999px;padding:2px 7px;margin-left:4px;white-space:nowrap;vertical-align:middle}
+.sum-note{font-size:.78rem;color:var(--muted);margin:9px 0 0;padding-top:2px;word-break:keep-all}
+/* ---- 절세 체크리스트 ---- */
+.tax-sub{display:flex;align-items:center;gap:6px;font-size:.74rem;font-weight:800;color:var(--brand-ink);background:var(--brand-soft);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.tax-hint{font-size:.78rem;color:var(--muted);margin:8px 2px 0;word-break:keep-all}
+.cash-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:.84rem}
+.cash-row:last-of-type{border-bottom:0}
+.cash-row .nm{min-width:0;font-weight:700;word-break:keep-all}
+.cash-row .nm small{display:block;font-weight:500;font-size:.74rem;color:var(--muted);margin-top:2px;word-break:keep-all}
+.cash-row .am{font-weight:800;color:var(--ok);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cash-note{font-size:.76rem;color:var(--muted);margin:4px 0 0;word-break:keep-all}
 /* ---- 쿠팡 파트너스 절약 추천 ---- */
 .aff-grid{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .aff-grid.single{grid-template-columns:minmax(0,1fr);max-width:460px}
@@ -283,6 +308,24 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
   </div>
   <button type="button" class="theme-btn" id="themeBtn" aria-label="화면 테마 바꾸기">🌗 자동</button>
 </header>
+
+<section class="card summary" id="savingSummary">
+  <div class="sum-head">
+    <h2>✨ 내 한 달 / 1년 총 절약·절세</h2>
+    <span class="muted small">체크·입력하면 바로 반영</span>
+  </div>
+  <div class="sum-hero" aria-live="polite">
+    <div><div class="k">한 달 절약</div><div class="v" id="sumMonth">0원</div></div>
+    <div><div class="k">1년 절약 + 절세</div><div class="v" id="sumYear">0원</div></div>
+  </div>
+  <ul class="sum-lines">
+    <li><span class="nm">💰 생활비 절약</span><span class="am" id="sumLiving">0원</span></li>
+    <li><span class="nm">⚡ 전기·가스 절약</span><span class="am" id="sumEnergy">0원</span></li>
+    <li><span class="nm">🧾 실수령액·연말정산 절세</span><span class="am" id="sumTax">0원</span></li>
+    <li><span class="nm">🏦 퇴직·연금 절세<span class="tag">수령 시 1회</span></span><span class="am" id="sumRetire">0원</span></li>
+  </ul>
+  <p class="hint sum-note" id="sumNote">아래 탭에서 절약 항목을 체크하거나 급여·월세를 입력하면 바로 반영됩니다.</p>
+</section>
 
 <nav class="tabs" role="tablist" aria-label="계산기 종류">
   <button type="button" class="tab" id="tab-salary" role="tab" aria-selected="true" aria-controls="panel-salary" data-tab="salary"><span class="ico">💰</span>실수령액</button>
@@ -378,6 +421,42 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     </details>
   </div>
 
+  <div class="card" id="salaryTaxCard">
+    <div class="diag-head">
+      <div>
+        <h3 style="margin-bottom:2px">🧾 절세 체크리스트</h3>
+        <p class="hint" style="margin:0">월급·연말정산에서 바로 챙길 수 있는 절세 항목입니다.</p>
+      </div>
+      <div class="diag-total">
+        <div class="k">연간 예상 절세액</div>
+        <div class="v" id="salaryTaxTotal">연 0원</div>
+        <div class="y" id="salaryTaxMonthly">월 0원 환산</div>
+      </div>
+    </div>
+
+    <div class="grid-2 grid-stack" style="margin-top:12px">
+      <div class="field">
+        <label for="smeSelect">중소기업 취업자 소득세 감면</label>
+        <select id="smeSelect">
+          <option value="none">해당 없음</option>
+          <option value="youth">청년 (만 15~34세) · 90%</option>
+          <option value="senior">60세 이상·장애인·경력단절 · 70%</option>
+        </select>
+        <p class="hint">한도 연 200만원 · 청년 5년, 그 외 3년</p>
+      </div>
+      <div class="field">
+        <label for="rentInput">월세 (월)</label>
+        <div class="input-wrap">
+          <input id="rentInput" type="number" inputmode="numeric" min="0" step="1" value="0" placeholder="예: 50">
+          <span class="unit">만원</span>
+        </div>
+        <p class="hint">무주택 세대주 · 연 1,000만원까지 15~17%</p>
+      </div>
+    </div>
+    <p class="tax-hint">비과세 수당과 연금저축·IRP 항목은 위 입력값과 5번 퇴직연금 탭 납입액으로 자동 계산됩니다. 체크를 풀면 합계에서 빠집니다.</p>
+    <div id="salaryTaxList" style="margin-top:10px"></div>
+  </div>
+
   <div class="card">
     <h3>이렇게 계산했어요</h3>
     <div class="sum-row"><span>월 총급여 (세전)</span><strong id="sumGross">-</strong></div>
@@ -438,6 +517,18 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
       </div>
     </div>
     <div id="livingDiag"></div>
+
+    <details class="more">
+      <summary>알뜰폰·구독·카드 고정비 절감 팁</summary>
+      <div class="body">
+        <ul>
+          <li><b>알뜰폰</b> — 같은 통신망을 쓰면서 월 3만원대 무제한 요금제가 많습니다. 약정이 끝났다면 번호이동 없이 요금제만 바꿔도 2~3만원이 줍니다. 가족·인터넷 결합 할인도 함께 비교하세요.</li>
+          <li><b>구독 정리</b> — 휴대폰 결제·앱스토어·카드 내역에서 매달 빠져나가는 구독을 모아 보세요. 3개월 이상 안 쓴 구독은 해지하고, 계속 쓸 것은 연간 결제(10~20% 할인)나 가족 요금제로 바꾸는 게 유리합니다.</li>
+          <li><b>카드·고정비</b> — 통신·보험·관리비·공과금을 실적·할인 카드로 모으면 고정비의 0.5~1%를 돌려받습니다. 자동이체 할인, 주거래 은행 우대금리, 보험료 중복 보장 점검도 같이 해보세요.</li>
+          <li><b>안 쓰는 자동결제</b> — 카드 명세서에서 “정기결제” 표시를 찾아 한 번에 정리하면 새는 돈을 막을 수 있습니다.</li>
+        </ul>
+      </div>
+    </details>
   </div>
 
   <div class="card" id="livingAffiliate">
@@ -608,6 +699,32 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     <div id="energyDiag"></div>
   </div>
 
+  <div class="card" id="energyCashbackCard">
+    <div class="card-head" style="margin-bottom:6px">
+      <h2>💡 에너지캐시백 &amp; 난방 1℃</h2>
+      <span class="muted small">아낀 만큼 요금에서 차감</span>
+    </div>
+    <p class="hint" style="margin:0 0 4px">지금 입력한 사용량 기준 예상 금액입니다. 실제 지급은 신청·검침 결과에 따라 달라집니다.</p>
+
+    <div class="cash-row">
+      <span class="nm">한전 주택용 에너지캐시백<small>직전 2개년 같은 달 평균보다 5% 줄이면 (2026년 7~12월 검침분 단가 80원/kWh)</small></span>
+      <span class="am" id="elecCashback">-</span>
+    </div>
+    <div class="cash-row">
+      <span class="nm">도시가스 절약 캐시백<small>전년 동기보다 10% 줄이면 (50원/m³ · 동절기 12~3월)</small></span>
+      <span class="am" id="gasCashback">-</span>
+    </div>
+    <div class="cash-row">
+      <span class="nm">난방 실내온도 1℃ 낮추기<small>난방비의 약 7% 절감 · 지금 도시가스 요금 기준</small></span>
+      <span class="am" id="heatSave">-</span>
+    </div>
+    <p class="cash-note">한전 에너지캐시백은 2026년 12월 검침분까지 절감률 1%부터 30~120원/kWh로 한시 상향됐고, 2027년부터는 3% 이상·30~100원/kWh 기준으로 돌아갈 수 있습니다. 도시가스 캐시백은 2026년 12월 1일~2027년 3월 31일 신청분이 진행 중이며, 기온이 오른 해에는 기준 절감률이 8~11%까지 올라갑니다.</p>
+    <div class="actions" style="margin-top:8px">
+      <a class="btn" href="https://en-ter.co.kr" target="_blank" rel="noopener noreferrer">한전 에너지캐시백 신청</a>
+      <a class="btn" href="https://k-gascashback.or.kr" target="_blank" rel="noopener noreferrer">도시가스 캐시백 신청</a>
+    </div>
+  </div>
+
   <div class="card" id="energyAffiliate">
     <div class="card-head" style="margin-bottom:0">
       <h3 style="margin:0">💡 절약 실천 추천템</h3>
@@ -741,6 +858,36 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
       </div>
     </details>
   </div>
+  <div class="card" id="sevIrpCard">
+    <div class="card-head" style="margin-bottom:6px">
+      <h2>🏦 IRP로 받으면 세금이 이렇게 달라져요</h2>
+      <span class="muted small">과세이연 + 연금 수령 30~40% 감면</span>
+    </div>
+    <p class="hint" style="margin:0 0 4px">퇴직금을 한 번에 받으면 퇴직소득세를 바로 냅니다. IRP 계좌로 옮기면 당장은 세금이 없고, 55세 이후 연금으로 나눠 받을 때 30~40%를 감면받습니다.</p>
+    <div class="stats" style="margin-top:10px">
+      <div class="stat"><div class="k">일시금으로 받을 때 세금</div><div class="v bad" id="sevIrpTaxLump">-</div></div>
+      <div class="stat"><div class="k">IRP 이전 시 당장 내는 세금</div><div class="v ok" id="sevIrpDefer">0원</div></div>
+      <div class="stat"><div class="k">연금으로 받으면 아끼는 세금</div><div class="v ok" id="sevIrpSave">-</div></div>
+    </div>
+    <div class="sum-row" style="margin-top:10px"><span>연금 1~10년차 (30% 감면)</span><strong id="sevIrpTax30">-</strong></div>
+    <div class="sum-row"><span>연금 11년차 이후 (40% 감면)</span><strong id="sevIrpTax40">-</strong></div>
+    <div class="sum-row big"><span>11년차 이후까지 받으면 절세</span><strong id="sevIrpSave40">-</strong></div>
+    <div id="sevIrpNotice"></div>
+    <details class="more">
+      <summary>감면 조건 보기</summary>
+      <div class="body">
+        <ul>
+          <li>퇴직금을 <b>IRP·연금저축 계좌로 이전</b>하면 받은 날 세금을 내지 않습니다(과세이연).</li>
+          <li><b>55세 이후, 5년 이상</b> 연금으로 나눠 받으면 퇴직소득세의 30%를, 11년차 이후에는 40%를 감면합니다.</li>
+          <li>연금수령한도를 넘겨 찾으면 초과분은 감면 없이 퇴직소득세 100%로 과세됩니다.</li>
+          <li>55세 이전 중도해지 시 감면받은 세금이 추징되고 운용수익에 16.5% 기타소득세가 붙을 수 있습니다.</li>
+        </ul>
+      </div>
+    </details>
+    <div class="actions">
+      <button type="button" class="btn" id="sevIrpGo">5번 퇴직연금 탭에서 비교하기</button>
+    </div>
+  </div>
 </section>
 
 <!-- ================= TAB 5 : 퇴직연금 ================= -->
@@ -846,6 +993,7 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
       </div>
     </div>
     <p class="hint" style="margin-top:0">세액공제 한도는 <b>연금저축 600만원 + IRP 300만원 = 연 900만원</b>입니다. 회사가 넣어 준 DC·IRP 부담금은 내가 낸 돈이 아니므로 공제 대상이 아닙니다.</p>
+    <p class="hint" id="penCreditSummaryNote">이 환급액은 상단 ‘내 한 달 / 1년 총 절약·절세’ 요약에 자동으로 반영됩니다.</p>
   </div>
 
   <div class="card hero" aria-live="polite">
@@ -908,6 +1056,7 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     <div class="sum-row"><span>30% 감면액 (연금 1~10년차)</span><strong id="penSave30">-</strong></div>
     <div class="sum-row"><span>40% 감면액 (연금 11년차 이후)</span><strong id="penSave40">-</strong></div>
     <div id="penTaxAlerts"></div>
+    <p class="hint" id="penTaxSummaryNote">연금으로 받을 때 아끼는 세금은 상단 요약의 ‘퇴직·연금 절세’에 11년차 이후 기준 최대 금액으로 표시됩니다.</p>
     <details class="more">
       <summary>계산 기준 보기</summary>
       <div class="body">
@@ -1308,12 +1457,15 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
       },
       energy: { type: 'low', month: new Date().getMonth() + 1, kwh: 350, gasMode: 'meter', gasPrev: 1200, gasCurr: 1300, gasUsage: 100, gasMonth: new Date().getMonth() + 1, price: 22.5268, basic: 1250, factor: 0.994, heat: 42.5 },
       appliances: { heater: 0, blanket: 0, aircon: 0, dehumidifier: 0, dryer: 0, pc: 0 },
+      tax: { sme: 'none', rent: 0 },
       checks: {}
     };
   };
 
   var state = defaultState();
   var salaryResult = null;
+  var lastLivingItems = [];
+  var lastEnergyItems = [];
 
   function deepMerge(base, saved) {
     if (!saved || typeof saved !== 'object') return base;
@@ -1529,6 +1681,33 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
       });
     }
 
+    if (e.telecom >= 20000 && e.telecom < 40000) {
+      items.push({
+        id: 'living-alddle',
+        saving: clamp(Math.round(e.telecom * 0.25 / 1000) * 1000, 3000, 8000),
+        title: '알뜰폰 전환 — 통신비 ' + manwon(e.telecom / 10000),
+        detail: '같은 통신망을 쓰는 알뜰폰 무제한 요금제는 월 2~3만원대입니다. 지금 요금제에서 3,000~8,000원을 줄일 수 있습니다.',
+        steps: ['현재 요금제 약정 종료일 확인', '알뜰폰 무제한 요금제와 내 데이터 사용량 비교', '번호이동 없이 요금제 변경이 가능한지 확인']
+      });
+    }
+
+    items.push({
+      id: 'living-subscription',
+      saving: 8000,
+      title: '구독 정리 — 월 8,000원',
+      detail: '3개월 이상 쓰지 않은 스트리밍·앱 구독을 1~2개 해지하면 월 8,000원 안팎이 남습니다. 계속 쓸 구독은 연간 결제로 바꾸면 10~20% 할인되는 경우가 많습니다.',
+      steps: ['휴대폰 결제·앱스토어·카드 내역에서 정기결제 모아 보기', '3개월 미사용 구독 해지', '연간 결제 할인·가족 요금제로 전환']
+    });
+
+    var cardSave = t.fixed ? clamp(Math.round(t.fixed * 0.005 / 1000) * 1000, 3000, 20000) : 5000;
+    items.push({
+      id: 'living-card',
+      saving: cardSave,
+      title: '카드·고정비 자동납부 점검 — 월 ' + won(cardSave),
+      detail: '통신·보험·관리비·공과금을 실적·할인 카드로 모으면 고정비의 0.5~1%를 돌려받습니다. 자동이체 할인과 주거래 우대 조건도 함께 점검하세요.',
+      steps: ['고정지출 자동납부 카드를 할인 카드로 변경', '통신·인터넷·보험 결합 할인 확인', '보험 중복 보장·미사용 특약 정리']
+    });
+
     return items;
   }
 
@@ -1579,21 +1758,30 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     renderDonut(t);
 
     var diagItems = livingDiagnostics(t);
+    lastLivingItems = diagItems;
     renderDiagnostics('livingDiag', 'livingSavingTotal', 'livingSavingYear', diagItems);
   }
 
   /* ---------------- 절약 체크리스트 공통 ---------------- */
+  function isChecked(item) {
+    if (state.checks[item.id] === undefined) return !!item.auto;
+    return !!state.checks[item.id];
+  }
+  function sumChecked(items) {
+    return items.reduce(function (s, i) { return s + (isChecked(i) ? i.saving : 0); }, 0);
+  }
+
   function renderDiagnostics(containerId, totalId, yearId, items) {
     var box = $(containerId);
     if (!box) return;
     var checkedSum = 0, maxSum = 0;
-    items.forEach(function (i) { maxSum += i.saving; if (state.checks[i.id]) checkedSum += i.saving; });
+    items.forEach(function (i) { maxSum += i.saving; if (isChecked(i)) checkedSum += i.saving; });
 
     if (!items.length) {
       box.innerHTML = '<p class="diag-empty">지금은 눈에 띄는 과지출 항목이 없습니다. 입력값을 바꾸면 다시 진단해 드립니다.</p>';
     } else {
       box.innerHTML = items.map(function (i) {
-        var on = !!state.checks[i.id];
+        var on = isChecked(i);
         return '<label class="diag-item' + (on ? ' on' : '') + '">' +
           '<input type="checkbox" data-check="' + i.id + '"' + (on ? ' checked' : '') + '>' +
           '<div class="diag-body">' +
@@ -1607,10 +1795,199 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     setText(yearId, '1년 ' + won(checkedSum * 12));
   }
 
+  /* ---------------- TAB 1 절세 체크리스트 ---------------- */
+  function currentMonthlyGross() {
+    var s = state.salary;
+    return s.mode === 'annual' ? Math.round(s.annual * 10000 / 12) : Math.round(s.monthly * 10000);
+  }
+
+  function smeRate() {
+    return state.tax.sme === 'youth' ? 0.9 : state.tax.sme === 'senior' ? 0.7 : 0;
+  }
+
+  function annualIncomeTax() {
+    if (!salaryResult) return 0;
+    return (salaryResult.incomeTax + salaryResult.localTax) * 12;
+  }
+
+  function salaryTaxItems() {
+    var s = state.salary;
+    var r = salaryResult || calcSalary(currentMonthlyGross(), s.nonTax * 10000, s.dependents);
+    var items = [];
+
+    /* 비과세 수당 */
+    var without = calcSalary(currentMonthlyGross(), 0, s.dependents);
+    var nonTaxSave = Math.max(0, without.totalDeduction - r.totalDeduction) * 12;
+    items.push({
+      id: 'tax-nontax',
+      saving: nonTaxSave,
+      auto: s.nonTax > 0,
+      title: '비과세 수당 (식대 월 20만원 등)',
+      amount: s.nonTax > 0 ? '연 ' + won(nonTaxSave) + ' 절세' : '입력 필요',
+      detail: s.nonTax > 0
+        ? '지금 비과세 ' + manwon(s.nonTax) + '을 적용해 4대보험료와 소득세를 아끼고 있습니다. 식대·자가운전보조금·보육수당은 각각 월 20만원까지 비과세입니다.'
+        : '위 입력칸의 비과세액이 0입니다. 식대를 월 20만원까지 비과세로 받으면 4대보험료와 소득세가 함께 줄어 실수령액이 늘어납니다.',
+      steps: [
+        '급여명세서에서 식대·자가운전보조금·보육수당이 비과세로 표시되는지 확인',
+        '식대는 회사 급여 규정에 지급 기준이 있어야 비과세',
+        '현물 식사와 현금 식대를 함께 받으면 현금 식대는 전액 과세'
+      ]
+    });
+
+    /* 중소기업 취업자 소득세 감면 */
+    var rate = smeRate();
+    var smeSave = rate ? Math.min(annualIncomeTax() * rate, 2000000) : 0;
+    items.push({
+      id: 'tax-sme',
+      saving: smeSave,
+      auto: !!rate,
+      title: '중소기업 취업자 소득세 감면',
+      amount: rate ? '연 최대 ' + won(smeSave) + ' 감면' : '대상 선택',
+      detail: rate
+        ? '2026년 12월 31일까지 중소기업에 취업한 ' + (state.tax.sme === 'youth' ? '청년은 5년간 소득세의 90%' : '60세 이상·장애인·경력단절 근로자는 3년간 소득세의 70%') + '를 감면받습니다. 한도 연 200만원 기준 예상액입니다.'
+        : '중소기업(제조·도소매·정보통신 등)에 취업했다면 위에서 대상을 골라 보세요. 청년 90%(5년), 60세 이상·장애인·경력단절 근로자 70%(3년), 한도 연 200만원입니다.',
+      steps: [
+        '회사가 감면 대상 중소기업·업종인지 확인 (공공기관·임원은 제외)',
+        '취업일이 속한 달의 다음 달 말일까지 감면신청서를 회사에 제출',
+        '연말정산 때 감면명세서가 반영됐는지 확인'
+      ]
+    });
+
+    /* 월세 세액공제 */
+    var rentMan = Math.max(0, Number(state.tax.rent) || 0);
+    var rentAnnual = rentMan * 12 * 10000;
+    var rentBase = Math.min(rentAnnual, 10000000);
+    var grossMan = Math.round((r.gross - r.nonTax) * 12 / 10000);
+    var rentRate = grossMan <= 5500 ? 0.17 : 0.15;
+    var rentSave = Math.floor(rentBase * rentRate);
+    items.push({
+      id: 'tax-rent',
+      saving: rentSave,
+      auto: rentMan > 0,
+      title: '월세 세액공제 (15~17%)',
+      amount: rentMan > 0 ? '연 ' + won(rentSave) + ' 환급' : '월세 입력',
+      detail: rentMan > 0
+        ? '연 월세 ' + won(rentAnnual) + ' 중 ' + won(rentBase) + '에 ' + Math.round(rentRate * 100) + '%를 적용한 금액입니다. 총급여 ' + nf.format(grossMan) + '만원 기준입니다.'
+        : '무주택 세대주라면 연 월세 1,000만원까지 15~17%를 세액공제 받습니다. 위에 월세를 입력하면 환급 예상액이 나옵니다.',
+      steps: [
+        '12월 31일 기준 무주택 세대주·총급여 8,000만원 이하 확인',
+        '임대차계약서 주소와 주민등록 주소 일치(전입신고 필수)',
+        '연말정산 때 계약서 사본과 계좌이체 내역 제출'
+      ]
+    });
+
+    /* 연금저축·IRP 세액공제 (5번 탭 연동) */
+    var credit = pensionCredit(state.pension.gross, state.pension.pensionSavings, state.pension.irp);
+    items.push({
+      id: 'tax-pension',
+      saving: credit.refund,
+      auto: credit.refund > 0,
+      title: '연금저축·IRP 세액공제',
+      amount: credit.refund > 0 ? '연 ' + won(credit.refund) + ' 환급' : '납입액 입력',
+      detail: credit.refund > 0
+        ? '5번 퇴직연금 탭의 납입액 ' + won(credit.total) + ' 중 ' + won(credit.eligible) + '에 ' + pct1(credit.rate) + '를 적용한 환급액입니다. 한도는 연금저축 600만원 + IRP 300만원(합산 900만원)입니다.'
+        : '연금저축·IRP에 납입하면 납입액의 13.2~16.5%를 연말정산에서 돌려받습니다. 5번 퇴직연금 탭에서 납입액을 입력하면 여기에 바로 반영됩니다.',
+      steps: [
+        '연금저축 600만원 + IRP 300만원까지 세액공제',
+        '총급여 5,500만원 이하 16.5%, 초과 13.2% (지방소득세 포함)',
+        '55세 이전 중도해지하면 공제받은 세금 추징'
+      ]
+    });
+
+    return items;
+  }
+
+  function renderSalaryTax() {
+    var items = salaryTaxItems();
+    var box = $('salaryTaxList');
+    var total = sumChecked(items);
+    if (box) {
+      box.innerHTML = items.map(function (i) {
+        var on = isChecked(i);
+        return '<label class="diag-item' + (on ? ' on' : '') + '">' +
+          '<input type="checkbox" data-check="' + i.id + '"' + (on ? ' checked' : '') + '>' +
+          '<div class="diag-body">' +
+          '<div class="diag-top"><strong>' + i.title + '</strong><span class="diag-save">' + i.amount + '</span></div>' +
+          '<p>' + i.detail + '</p>' +
+          '<ul>' + i.steps.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+          '</div></label>';
+      }).join('');
+    }
+    setText('salaryTaxTotal', '연 ' + won(total));
+    setText('salaryTaxMonthly', '월 ' + won(total / 12) + ' 환산');
+  }
+
+  /* ---------------- 상단 총 절약·절세 요약 ---------------- */
+  function updateSummary() {
+    var livingM = sumChecked(lastLivingItems);
+    var energyM = sumChecked(lastEnergyItems);
+    var taxItems = salaryTaxItems();
+    var taxY = sumChecked(taxItems);
+    var tc = pensionTaxCompare(state.pension.lump, state.pension.lumpYears);
+    var retire30 = Math.max(0, Math.round(tc.save30 || 0));
+    var retire40 = Math.max(0, Math.round(tc.save40 || 0));
+    var month = livingM + energyM;
+    var year = month * 12 + taxY;
+
+    setText('sumMonth', won(month));
+    setText('sumYear', won(year));
+    setText('sumLiving', '월 ' + won(livingM));
+    setText('sumEnergy', '월 ' + won(energyM));
+    setText('sumTax', taxY ? '연 ' + won(taxY) : '0원');
+    setText('sumRetire', retire40 ? '최대 ' + won(retire40) : '0원');
+
+    var note;
+    if (!month && !taxY && !retire40) {
+      note = '아래 탭에서 절약 항목을 체크하거나 급여·월세를 입력하면 바로 반영됩니다.';
+    } else {
+      var parts = [];
+      if (month) parts.push('한 달 금액은 생활비·전기·가스 체크 기준');
+      if (taxY) parts.push('1년에는 실수령액·연말정산 절세 ' + won(taxY) + '까지 합산');
+      if (retire40) parts.push('퇴직·연금 절세 ' + won(retire30) + '~' + won(retire40) + '는 연금으로 받을 때 한 번만 적용');
+      note = parts.join(' · ') + '.';
+      if (salaryResult && salaryResult.annualNet > 0 && year > 0) {
+        note += ' 연 실수령액의 ' + pct1(year / salaryResult.annualNet) + '입니다.';
+      }
+    }
+    setText('sumNote', note);
+  }
+
   /* ---------------- TAB 3 렌더 ---------------- */
+  function renderSeveranceIrp(r) {
+    var nb = $('sevIrpNotice');
+    if (!r || r.invalid || !r.severance) {
+      setText('sevIrpTaxLump', '-');
+      setText('sevIrpDefer', '0원');
+      setText('sevIrpSave', '-');
+      setText('sevIrpTax30', '-');
+      setText('sevIrpTax40', '-');
+      setText('sevIrpSave40', '-');
+      if (nb) nb.innerHTML = buildAlerts([{ type: 'info', title: '퇴직금을 계산하면 절세액이 나옵니다', text: '입사일·퇴사일과 최근 3개월 급여를 입력해 주세요.' }]);
+      return;
+    }
+    var tc = pensionTaxCompare(r.severance, r.years);
+    var hasTax = tc.tax > 0;
+    setText('sevIrpTaxLump', hasTax ? won(tc.tax) : '없음');
+    setText('sevIrpDefer', '0원');
+    setText('sevIrpSave', hasTax ? '최대 ' + won(tc.save40) : '-');
+    setText('sevIrpTax30', hasTax ? won(tc.tax30) + ' (절세 ' + won(tc.save30) + ')' : '없음');
+    setText('sevIrpTax40', hasTax ? won(tc.tax40) + ' (절세 ' + won(tc.save40) + ')' : '없음');
+    setText('sevIrpSave40', hasTax ? won(tc.save40) : '0원');
+
+    var notices = [];
+    if (r.years < 1) {
+      notices.push({ type: 'warn', title: '재직 1년 미만 — 퇴직소득세가 없습니다', text: '연금으로 받아도 감면할 세금이 없으니, 그대로 받아도 됩니다.' });
+    } else {
+      notices.push({ type: 'ok', title: 'IRP로 옮기면 당장 내는 세금 0원', text: '55세 이후 5년 이상 연금으로 받으면 퇴직소득세 ' + won(tc.tax) + ' 중 ' + won(tc.save30) + '~' + won(tc.save40) + '을 감면받습니다.' });
+      if (tc.save40 >= 500000) notices.push({ type: 'info', title: '연금 수령이 유리한 금액입니다', text: '감면액이 50만원을 넘습니다. IRP 계좌를 만들고 퇴직금을 이전한 뒤 연금수령한도 안에서 나눠 받으세요.' });
+    }
+    if (nb) nb.innerHTML = buildAlerts(notices);
+  }
+
   function updateSeverance() {
     var s = state.severance;
     var r = calcSeverance(s.hire, s.quit, s.pay3, s.bonus, s.leave);
+    renderSeveranceIrp(r);
 
     if (!r) {
       setText('sevTotal', '-'); setText('sevPeriod', '입사일과 퇴사일을 입력하세요.'); return;
@@ -1715,7 +2092,13 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     var gEl = $('gasAlerts');
     if (gEl) gEl.innerHTML = buildAlerts(gAlerts);
 
+    var cbKwhEst = Math.round(e.kwh * 0.05);
+    setText('elecCashback', e.kwh > 0 ? '월 약 ' + won(Math.round(cbKwhEst * 80 / 100) * 100) : '-');
+    setText('gasCashback', m3 > 0 ? '월 약 ' + won(Math.round(Math.round(m3 * 0.1) * 50 / 100) * 100) : '-');
+    setText('heatSave', m3 > 0 ? '월 약 ' + won(Math.round(gas.total * 0.07 / 1000) * 1000) : '-');
+
     var eItems = energyDiagnostics(bill, gas, m3);
+    lastEnergyItems = eItems;
     renderDiagnostics('energyDiag', 'energySavingTotal', 'energySavingYear', eItems);
   }
 
@@ -1834,6 +2217,41 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
           detail: '외출 2시간 이상이면 외출모드가 유리합니다. 귀가 30분 전 예약을 활용하세요.',
           steps: ['외출 2시간 이상은 외출모드', '취침 시 난방 타이머 사용', '보일러 배관·필터 주기적 점검']
         });
+        var tempSmall = Math.round(gas.total * 0.07 / 1000) * 1000;
+        if (tempSmall >= 1000) {
+          items.push({
+            id: 'gas-temp-light', saving: tempSmall,
+            title: '실내온도 1℃ 낮추기 — 월 ' + won(tempSmall),
+            detail: '실내온도를 1℃ 낮추면 난방비가 약 7% 줄어듭니다. 지금 난방비 ' + won(gas.total) + ' 기준입니다.',
+            steps: ['보일러 실내온도 20℃ 이하로 설정', '외출 2시간 이상은 외출모드', '문풍지·단열시트로 열 손실 막기']
+          });
+        }
+      }
+    }
+
+    /* 에너지캐시백 — 아낀 만큼 다음 달 요금에서 차감 */
+    if (state.energy.kwh > 0) {
+      var cbKwh = Math.round(state.energy.kwh * 0.05);
+      var cbElec = Math.round(cbKwh * 80 / 100) * 100;
+      if (cbElec >= 100) {
+        items.push({
+          id: 'energy-cashback', saving: cbElec,
+          title: '한전 에너지캐시백 신청 — 월 약 ' + won(cbElec),
+          detail: '직전 2개년 같은 달 평균보다 5% 줄이면 2026년 12월 검침분까지 80원/kWh로 계산됩니다. 가입만 해두면 다음 달 전기요금에서 차감됩니다.',
+          steps: ['한전 에너지마켓플레이스(en-ter.co.kr)에서 가입', '직전 2개년 평균 사용량과 이번 달 비교', '다음 달 전기요금에 캐시백 반영됐는지 확인']
+        });
+      }
+    }
+    if (m3 > 0) {
+      var cbM3 = Math.round(m3 * 0.1);
+      var cbGas = Math.round(cbM3 * 50 / 100) * 100;
+      if (cbGas >= 100) {
+        items.push({
+          id: 'gas-cashback', saving: cbGas,
+          title: '도시가스 절약 캐시백 신청 — 월 약 ' + won(cbGas),
+          detail: '전년 동기보다 10% 줄이면 50원/m³로 계산됩니다. 2026년 12월 1일~2027년 3월 31일 신청분이 진행 중이고, 기온이 오른 해에는 기준 절감률이 8~11%까지 올라갑니다.',
+          steps: ['k-gascashback.or.kr에서 회원가입(주택난방용)', '신청하면 다음 사업에도 자동 참여', '계좌로 현금 지급되는지 확인']
+        });
       }
     }
     return items;
@@ -1945,10 +2363,12 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
   /* ---------------- 전체 갱신 ---------------- */
   function updateAll() {
     updateSalary();
+    renderSalaryTax();
     updateLiving();
     updateSeverance();
     updateEnergy();
     updatePension();
+    updateSummary();
   }
 
   /* ---------------- 이벤트 ---------------- */
@@ -2001,6 +2421,19 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     $('dependentsSelect').addEventListener('change', function () {
       state.salary.dependents = Number(this.value) || 1;
       updateAll(); save();
+    });
+
+    $('smeSelect').addEventListener('change', function () {
+      state.tax.sme = this.value;
+      updateAll(); save();
+    });
+    $('rentInput').addEventListener('input', function () {
+      state.tax.rent = Math.max(0, toNum(this.value));
+      updateAll(); save();
+    });
+    $('sevIrpGo').addEventListener('click', function () {
+      showTab('pension');
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
     });
 
     $('livingInputs').addEventListener('input', function (ev) {
@@ -2210,6 +2643,8 @@ table.rates thead th{color:var(--muted);font-size:.75rem;font-weight:700}
     $('monthlyInput').value = s.monthly;
     $('nonTaxInput').value = s.nonTax;
     $('dependentsSelect').value = String(s.dependents);
+    $('smeSelect').value = state.tax.sme || 'none';
+    $('rentInput').value = state.tax.rent ? state.tax.rent : '';
     Array.prototype.forEach.call(document.querySelectorAll('#salaryMode button'), function (b) {
       b.classList.toggle('on', b.dataset.mode === s.mode);
     });
